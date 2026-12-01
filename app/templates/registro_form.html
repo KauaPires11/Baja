@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Novo registro de conhecimento</h1>
+<p>Registre o que foi feito na etapa: uma decisão de projeto, um problema, um aprendizado ou um procedimento.</p>
+
+<form method="post">
+  <label>Autor
+    <select name="id_autor" required>
+      <option value="">Selecione</option>
+      {% for a in autores %}<option value="{{ a.id_membro }}" {{ 'selected' if form.id_autor == a.id_membro|string }}>{{ a.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Etapa
+    <select name="id_etapa" required>
+      <option value="">Selecione</option>
+      {% for e in etapas %}
+      <option value="{{ e.id_etapa }}" {{ 'selected' if etapa_escolhida == e.id_etapa or form.id_etapa == e.id_etapa|string }}>
+        {{ e.prototipo }} · {{ e.subsistema }} · {{ e.nome }} ({{ e.status }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Tipo
+    <select name="tipo" required>
+      {% for t in tipos %}<option {{ 'selected' if form.tipo == t }}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Título
+    <input type="text" name="titulo" maxlength="150" required value="{{ form.titulo }}">
+  </label>
+  <label>Descrição
+    <textarea name="descricao" rows="6" required>{{ form.descricao }}</textarea>
+  </label>
+  
+    <button>Salvar registro</button>
+    <a href="{{ url_for('biblioteca') }}">Cancelar</a>
+
+</form>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Cronograma</h1>
+
+<form method="get">
+  <label>Temporada
+    <select name="temporada" onchange="this.form.submit()">
+      {% for t in temporadas %}
+      <option value="{{ t.id_temporada }}" {{ 'selected' if t.id_temporada == id_temporada }}>{{ t.ano }} ({{ t.prototipo }})</option>
+      {% endfor %}
+    </select>
+  </label>
+</form>
+<p><a href="{{ url_for('nova_etapa') }}">+ Nova etapa</a></p>
+
+{% for e in etapas %}
+<div class="gantt-linha">
+  <div class="gantt-nome">{{ e.subsistema }} - {{ e.nome }}</div>
+  <div class="gantt-trilho">
+    <div class="gantt-barra {{ e.status|replace(' ', '-')|lower }}" style="left: {{ e.esquerda }}%; width: {{ e.largura }}%"></div>
+  </div>
+</div>
+{% endfor %}
+<p><small>Cinza: pendente. Amarelo: em andamento. Verde: concluída.</small></p>
+
+<table>
+  <tr><th>Subsistema</th><th>Etapa</th><th>Responsável</th><th>Início</th><th>Fim</th><th>Depende de</th><th>Registros</th><th>Status</th><th>Ações</th></tr>
+  {% for e in etapas %}
+  <tr>
+    <td>{{ e.subsistema }}</td>
+    <td>{{ e.nome }}</td>
+    <td>{{ e.responsavel }}</td>
+    <td>{{ e.data_inicio.strftime('%d/%m/%Y') }}</td>
+    <td>{{ e.data_fim.strftime('%d/%m/%Y') }}</td>
+    <td>{{ e.anterior or '-' }}</td>
+    <td>{{ e.registros }}</td>
+    <td>{{ e.status }}</td>
+    <td>
+      <a href="{{ url_for('novo_registro', etapa=e.id_etapa) }}">Registrar</a>
+      {% if e.status == 'Pendente' %}
+      <form method="post" action="{{ url_for('mudar_status', id_etapa=e.id_etapa) }}">
+        <input type="hidden" name="status" value="Em andamento"><input type="hidden" name="temporada" value="{{ id_temporada }}">
+        <button>Iniciar</button>
+      </form>
+      {% elif e.status == 'Em andamento' %}
+      <form method="post" action="{{ url_for('mudar_status', id_etapa=e.id_etapa) }}">
+        <input type="hidden" name="status" value="Concluída"><input type="hidden" name="temporada" value="{{ id_temporada }}">
+        <button>Concluir</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

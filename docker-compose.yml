@@ -1,0 +1,44 @@
+services:
+  # Banco de dados PostgreSQL
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Volume: os dados continuam salvos mesmo se o contêiner for recriado
+      - dados_banco:/var/lib/postgresql/data
+      # Na primeira inicialização, o PostgreSQL executa os scripts desta
+      # pasta em ordem alfabética (01_tabelas, 02_regras, 03_dados)
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Porta 54321 no computador -> 5432 no contêiner (igual à Aula 08)
+      - "54321:5432"
+    healthcheck:
+      # Só considera o banco pronto quando ele aceita conexões pela rede
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Aplicação web
+  app:
+    build: ./app
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        # Espera o banco ficar pronto antes de iniciar a aplicação
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dados_banco:

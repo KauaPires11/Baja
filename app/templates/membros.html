@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Membros</h1>
+<p>Para ser desligado e receber o certificado, o membro precisa ter registro em cada etapa iniciada pela qual foi responsável.</p>
+
+<table>
+  <tr><th>Nome</th><th>E-mail</th><th>Área</th><th>Entrada</th><th>Registros</th><th>Etapas sem registro</th><th>Situação</th><th>Ações</th></tr>
+  {% for m in membros %}
+  <tr>
+    <td>{{ m.nome }}</td>
+    <td>{{ m.email }}</td>
+    <td>{{ m.area }}</td>
+    <td>{{ m.ano_entrada }}</td>
+    <td>{{ m.registros }}</td>
+    <td>{{ m.pendentes }}</td>
+    <td>{{ m.situacao }}</td>
+    <td>
+      {% if m.situacao == 'Ativo' %}
+      <form method="post" action="{{ url_for('desligar', id_membro=m.id_membro) }}"><button>Desligar</button></form>
+      {% else %}
+      <a href="{{ url_for('certificado', id_membro=m.id_membro) }}">Certificado</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Cadastrar membro</h2>
+<form method="post">
+  <label>Nome <input type="text" name="nome" maxlength="100" required value="{{ form.nome }}"></label>
+  <label>E-mail <input type="email" name="email" maxlength="255" required value="{{ form.email }}"></label>
+  <label>Área <input type="text" name="area" maxlength="50" required value="{{ form.area }}"></label>
+  <label>Ano de entrada <input type="number" name="ano_entrada" min="2000" max="2100" required value="{{ form.ano_entrada }}"></label>
+  <button>Cadastrar</button>
+</form>
+{% endblock %}

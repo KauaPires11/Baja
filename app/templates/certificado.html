@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="certificado">
+  <h1>Certificado de Participação</h1>
+  <p>Certificamos que <b>{{ membro.nome }}</b> participou da equipe de Baja SAE na área de
+     {{ membro.area }}, de {{ membro.ano_entrada }} a {{ membro.data_desligamento.year }}, e deixou
+     {{ registros }} registro(s) de conhecimento para a equipe.</p>
+  {% if etapas %}
+  <p>Etapas sob sua responsabilidade:</p>
+  {% for e in etapas %}{{ e.nome }} ({{ e.subsistema }}, {{ e.prototipo }})<br>{% endfor %}
+  {% endif %}
+  <p>Desligamento em {{ membro.data_desligamento.strftime('%d/%m/%Y') }}.</p>
+</div>
+<p><a href="javascript:window.print()">Imprimir</a> | <a href="{{ url_for('membros') }}">Voltar</a></p>
+{% endblock %}

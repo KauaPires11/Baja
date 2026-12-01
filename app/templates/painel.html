@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Painel</h1>
+
+<p>
+  Registros na biblioteca: {{ totais.registros }}<br>
+  Membros ativos: {{ totais.ativos }}<br>
+  Etapas em andamento: {{ totais.em_andamento }}<br>
+  Etapas concluídas: {{ totais.concluidas }}
+</p>
+
+<h2>Risco de perder conhecimento</h2>
+<p>Etapas iniciadas em que o responsável ainda não fez registro.</p>
+<table>
+  <tr><th>Responsável</th><th>Etapa</th><th>Subsistema</th><th>Status</th></tr>
+  {% for p in pendencias %}
+  <tr><td>{{ p.nome }}</td><td>{{ p.etapa }}</td><td>{{ p.subsistema }}</td><td>{{ p.status }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Registros por subsistema</h2>
+<table>
+  <tr><th>Subsistema</th><th>Registros</th></tr>
+  {% for s in por_subsistema %}
+  <tr><td>{{ s.nome }}</td><td>{{ s.quantidade }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Últimos registros</h2>
+<table>
+  <tr><th>Data</th><th>Título</th><th>Tipo</th><th>Subsistema</th><th>Autor</th></tr>
+  {% for r in recentes %}
+  <tr><td>{{ r.data_registro.strftime('%d/%m/%Y') }}</td><td>{{ r.titulo }}</td><td>{{ r.tipo }}</td>
+      <td>{{ r.subsistema }}</td><td>{{ r.autor }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
