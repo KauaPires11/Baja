@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Sistema de Gestão de Conhecimento - Equipe Baja SAE
 -- Script 01: criação das tabelas (DDL)
--- Ordem de execução: 01_tabelas.sql -> 02_regras.sql -> 03_dados.sql
+--  Ordem de execução: 01_tabelas.sql -> 02_regras.sql -> 03_dados.sql
 -- =====================================================================
 
 -- Apaga tudo antes de criar, para o script poder ser executado de novo
